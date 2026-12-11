@@ -3,6 +3,8 @@ import { z } from "zod";
 export const UPLOAD_PATH = "/api/uploads/";
 export const UPLOAD_NAME_PATTERN = /^[0-9a-f]{32}\.webp$/;
 
+const httpsUrl = z.url({ protocol: /^https$/ });
+
 const uploadedPath = z
   .string()
   .refine(
@@ -13,7 +15,7 @@ const uploadedPath = z
 export const imageUrlSchema = z.preprocess(
   (value) => (value === "" ? null : value),
   z
-    .union([z.url(), uploadedPath], { error: "Enter a full image URL (https://...) or upload a photo." })
+    .union([httpsUrl, uploadedPath], { error: "Enter a full image URL (https://...) or upload a photo." })
     .nullable()
     .optional(),
 );

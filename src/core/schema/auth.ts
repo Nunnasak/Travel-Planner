@@ -9,6 +9,8 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export type UpdateUsernameInput = z.infer<typeof updateUsernameSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 const withinBcryptLimit = (s: string) => new TextEncoder().encode(s).length <= PASSWORD_MAX_BYTES;
 const tooLong = { message: "Password is too long." };
@@ -40,3 +42,11 @@ export const changePasswordSchema = z
 
 export const deleteAccountSchema = z.object({ password: existingPassword });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().regex(/^[0-9a-f]{64}$/, "This reset link is invalid or has expired."),
+  newPassword,
+});

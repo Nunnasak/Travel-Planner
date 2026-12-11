@@ -4,6 +4,7 @@ import { InvalidCredentialsError } from "@/core/errors/auth";
 import { container } from "@/infrastructure/container";
 import { requireSession } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
+import { enforceLimit, MINUTE } from "@/lib/rate-limit";
 
 export async function PATCH(request: NextRequest) {
   const session = await requireSession(request);
@@ -22,6 +23,7 @@ export async function PATCH(request: NextRequest) {
   if (!parsed.success) return errorResponse(parsed.error);
 
   try {
+    await enforceLimit(`password:user:${session.user.id}`, 10, 15 * MINUTE);
     await container.changePassword.execute(session.user.id, session.token, parsed.data);
     return NextResponse.json({ ok: true });
   } catch (error) {

@@ -187,6 +187,17 @@ DATABASE_URL="postgresql://travel_user:travel_password@localhost:5432/travel_pla
 - แผนที่ในหน้าแสดงได้สูงสุด 10 จุดต่อวัน
 - แบบฝังนี้ไม่ใช่ API ทางการของ Google หากวันหนึ่งแสดงไม่ได้ ปุ่ม "Open route in Google Maps" ยังใช้งานได้
 
+#### อีเมลลืมรหัสผ่าน (Gmail)
+
+หน้า "ลืมรหัสผ่าน" ส่งลิงก์ตั้งรหัสผ่านใหม่ทางอีเมลผ่าน Gmail โดยชื่อผู้ส่งจะแสดงเป็น "ไปเรื่อย (no-reply)"
+
+- **ตอนพัฒนาบนเครื่อง** ไม่ต้องตั้งค่าอะไร ถ้า `GMAIL_USER` หรือ `GMAIL_APP_PASSWORD` ว่าง ระบบจะพิมพ์อีเมลและลิงก์ไว้ใน log ของ dev server แทนการส่งจริง
+- **บน production** ต้องตั้ง `GMAIL_USER` (อีเมล Gmail ที่ใช้ส่ง) และ `GMAIL_APP_PASSWORD` ถ้าไม่ตั้ง คำขอลืมรหัสผ่านจะส่งอีเมลไม่ได้และมี error ใน log
+- สร้าง app password: เปิด 2-Step Verification ของบัญชี Google ก่อน แล้วไปที่ [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) สร้างรหัส 16 ตัวอักษร (ใช้รหัสผ่าน Gmail ปกติไม่ได้)
+- `APP_URL` คือที่อยู่เว็บที่ใช้สร้างลิงก์ในอีเมล ถ้าไม่ตั้งบน Vercel ระบบจะใช้โดเมน production ของโปรเจกต์ให้เอง
+
+ลิงก์ตั้งรหัสผ่านใหม่ใช้ได้ 30 นาทีและใช้ได้ครั้งเดียว เมื่อตั้งรหัสผ่านใหม่แล้ว ทุก session ของผู้ใช้นั้นจะถูกออกจากระบบ
+
 ### ขั้นตอนที่ 4: เริ่ม PostgreSQL
 
 ตรวจสอบว่า Docker Desktop หรือ Docker Engine ทำงานอยู่ แล้วรัน:
