@@ -6,6 +6,9 @@ const EXACT: Record<string, string> = {
   "Internal error": "ระบบขัดข้อง ลองอีกครั้ง",
   "Not found.": "ไม่พบข้อมูลนี้",
 
+  "Too many attempts. Wait a moment and try again.": "ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่",
+  "This reset link is invalid or has expired.": "ลิงก์ตั้งรหัสผ่านใหม่นี้ใช้ไม่ได้หรือหมดอายุแล้ว ขอลิงก์ใหม่อีกครั้ง",
+
   "Please log in again.": "เซสชันหมดอายุ เข้าสู่ระบบอีกครั้ง",
   "Please log in first.": "เข้าสู่ระบบก่อนทำรายการนี้",
   "Account not found.": "ไม่พบบัญชีนี้",

@@ -114,6 +114,10 @@
   margin: -4px 0 20px;
 }
 
+.auth-notice {
+  margin: -12px 0 20px;
+}
+
 .auth-switch {
   margin: 24px 0 0;
   color: var(--ink-soft);
