@@ -10,7 +10,7 @@ export async function GET(_request: NextRequest, context: Context) {
   return new NextResponse(new Uint8Array(data), {
     headers: {
       "Content-Type": "image/webp",
-      "Cache-Control": "public, max-age=31536000, immutable",
+      "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
     },
   });
