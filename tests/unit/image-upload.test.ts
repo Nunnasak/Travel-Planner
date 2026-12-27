@@ -90,7 +90,15 @@ describe("imageUrlSchema", () => {
     expect(imageUrlSchema.parse("")).toBeNull();
   });
 
-  it.each(["/api/uploads/../secret.webp", "/etc/passwd", "not a url", "/api/uploads/abc.webp"])(
+  it.each([
+    "/api/uploads/../secret.webp",
+    "/etc/passwd",
+    "not a url",
+    "/api/uploads/abc.webp",
+    "http://images.unsplash.com/photo-1",
+    "javascript:alert(1)",
+    "data:image/png;base64,iVBORw0KGgo=",
+  ])(
     "rejects %s",
     (value) => {
       expect(imageUrlSchema.safeParse(value).success).toBe(false);

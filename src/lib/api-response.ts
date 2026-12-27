@@ -4,6 +4,7 @@ import { BadRequestError } from "@/core/errors/bad-request.error";
 import { ForbiddenError } from "@/core/errors/forbidden.error";
 import { NotFoundError } from "@/core/errors/not-found.error";
 import { UnauthorizedError } from "@/core/errors/unauthorized.error";
+import { TooManyRequestsError } from "@/core/errors/too-many-requests.error";
 
 // Turns an error into the JSON the frontend forms expect:
 //   { message: "..." } or { message: "...", errors: { field: "..." } }
@@ -28,6 +29,12 @@ export function errorResponse(error: unknown) {
   }
   if (error instanceof ForbiddenError) {
     return NextResponse.json({ message: error.message }, { status: 403 });
+  }
+  if (error instanceof TooManyRequestsError) {
+    return NextResponse.json(
+      { message: error.message },
+      { status: 429, headers: { "Retry-After": String(error.retryAfterSec) } }
+    );
   }
   if (error instanceof NotFoundError) {
     return NextResponse.json({ message: error.message }, { status: 404 });

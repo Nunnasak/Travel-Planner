@@ -5,6 +5,7 @@ import { container } from "@/infrastructure/container";
 import { SESSION_COOKIE } from "@/core/constants/session";
 import { requireSession } from "@/lib/auth";
 import { errorResponse } from "@/lib/api-response";
+import { enforceLimit, MINUTE } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
   const session = await requireSession(request);
@@ -23,6 +24,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return errorResponse(parsed.error);
 
   try {
+    await enforceLimit(`delete-account:user:${session.user.id}`, 10, 15 * MINUTE);
     await container.deleteAccount.execute(session.user.id, parsed.data);
   } catch (error) {
     if (error instanceof InvalidCredentialsError) {

@@ -50,6 +50,7 @@ model User {
 
   @@map("users")
   sessions Session[]
+  passwordResetTokens PasswordResetToken[]
 }
 
 model Session {
@@ -64,6 +65,29 @@ model Session {
   @@index([user_id])
   @@index([expires_at])
   @@map("sessions")
+}
+
+model PasswordResetToken {
+  id         Int      @id @default(autoincrement())
+  token_hash String   @unique
+  user_id    Int
+  expires_at DateTime
+  created_at DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([expires_at])
+  @@map("password_reset_tokens")
+}
+
+model RateLimit {
+  key          String   @id
+  count        Int
+  window_start DateTime
+
+  @@index([window_start])
+  @@map("rate_limits")
 }
 
 model Schedule {
