@@ -12,5 +12,5 @@ blob-report/
 playwright/.cache/
 AGENTS.md
 CLAUDE.md
-uploads/
+/uploads/
 .claude/
