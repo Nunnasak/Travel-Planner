@@ -23,6 +23,7 @@ export const registerSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   password: newPassword,
   username,
+  acceptTerms: z.literal(true),
 });
 
 export const loginSchema = z.object({

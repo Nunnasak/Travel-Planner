@@ -28,6 +28,8 @@ export function RegisterForm({ redirectTo = DEFAULT_NEXT_PATH }: { redirectTo?: 
     confirm: "",
   });
   const [errors, setErrors] = useState<Errors>({});
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [termsError, setTermsError] = useState("");
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -61,16 +63,20 @@ export function RegisterForm({ redirectTo = DEFAULT_NEXT_PATH }: { redirectTo?: 
     if (!confirm) next.confirm = "ใส่รหัสผ่านอีกครั้ง";
     else if (confirm !== password) next.confirm = "รหัสผ่านทั้งสองช่องไม่ตรงกัน";
 
+    const nextTermsError = acceptTerms ? "" : "ติ๊กยอมรับข้อกำหนดการใช้งานก่อนสมัคร";
+
     setErrors(next);
-    if (Object.keys(next).length > 0) return;
+    setTermsError(nextTermsError);
+    if (Object.keys(next).length > 0 || nextTermsError) return;
 
     setLoading(true);
     try {
-      // POST /api/auth/register  { username, email, password }
+      // POST /api/auth/register  { username, email, password, acceptTerms }
       const result = await postJson("/api/auth/register", {
         username,
         email,
         password,
+        acceptTerms,
       });
 
       if (result.ok) {
@@ -144,6 +150,34 @@ export function RegisterForm({ redirectTo = DEFAULT_NEXT_PATH }: { redirectTo?: 
           onChange={(e) => update("confirm", e.target.value)}
           error={errors.confirm}
         />
+
+        <div className="auth-terms">
+          <label className="check">
+            <input
+              type="checkbox"
+              name="acceptTerms"
+              checked={acceptTerms}
+              onChange={(e) => {
+                setAcceptTerms(e.target.checked);
+                setTermsError("");
+              }}
+              aria-invalid={termsError ? true : undefined}
+              aria-describedby={termsError ? "terms-error" : undefined}
+            />
+            <span>
+              ฉันอ่านและยอมรับ
+              {/* New tab, so what's already typed in the form isn't lost. */}
+              <Link href="/terms" target="_blank" className="link">
+                ข้อกำหนดการใช้งาน
+              </Link>
+            </span>
+          </label>
+          {termsError && (
+            <p id="terms-error" className="field-error" role="alert">
+              {termsError}
+            </p>
+          )}
+        </div>
 
         {formError && (
           <p className="form-error" role="alert">
