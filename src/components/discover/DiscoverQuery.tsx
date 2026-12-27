@@ -6,7 +6,7 @@ import { categoryInfo, CATEGORY_KEYS } from "@/lib/categories";
 import type { Province } from "@/lib/discovery";
 import { dayOptions, useDiscoverParams } from "./use-discover-params";
 
-const DAY_OPTIONS = dayOptions("กี่วันก็ได้");
+const DAY_OPTIONS = dayOptions("กี่วันก็ดี");
 
 type City = { city_id: number; city_name: string };
 

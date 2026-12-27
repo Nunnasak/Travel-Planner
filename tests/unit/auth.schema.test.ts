@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { forgotPasswordSchema, resetPasswordSchema } from "@/core/schema/auth";
+import { forgotPasswordSchema, registerSchema, resetPasswordSchema } from "@/core/schema/auth";
 
 const TOKEN = "ab".repeat(32);
+
+describe("registerSchema", () => {
+  const input = { email: "name@example.com", username: "traveler", password: "secret123" };
+
+  it("accepts a sign-up that accepts the terms", () => {
+    expect(registerSchema.safeParse({ ...input, acceptTerms: true }).success).toBe(true);
+  });
+
+  it.each([undefined, false, "true"])("rejects a sign-up when acceptTerms is %j", (acceptTerms) => {
+    expect(registerSchema.safeParse({ ...input, acceptTerms }).success).toBe(false);
+  });
+});
 
 describe("forgotPasswordSchema", () => {
   it("trims and lowercases the email", () => {

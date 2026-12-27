@@ -114,6 +114,25 @@
   margin: -4px 0 20px;
 }
 
+.auth-terms {
+  margin: 4px 0 20px;
+}
+
+.auth-terms .check {
+  bottom: 0;
+  margin: 0;
+}
+
+.auth-terms .check input {
+  flex: none;
+  margin: 0;
+}
+
+.auth-terms .link {
+  font-size: inherit;
+  text-decoration: underline;
+}
+
 .auth-notice {
   margin: -12px 0 20px;
 }

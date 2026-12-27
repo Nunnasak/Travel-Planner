@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 async function fillForm(
   page: Page,
-  values: { username?: string; email?: string; password?: string; confirm?: string },
+  values: { username?: string; email?: string; password?: string; confirm?: string; terms?: boolean },
 ) {
   if (values.username !== undefined) await page.getByLabel("ชื่อผู้ใช้").fill(values.username);
   if (values.email !== undefined) await page.getByLabel("อีเมล", { exact: true }).fill(values.email);
@@ -10,6 +10,7 @@ async function fillForm(
     await page.getByLabel("รหัสผ่าน", { exact: true }).fill(values.password);
   if (values.confirm !== undefined)
     await page.getByLabel("ยืนยันรหัสผ่าน", { exact: true }).fill(values.confirm);
+  if (values.terms) await page.getByRole("checkbox", { name: /ข้อกำหนดการใช้งาน/ }).check();
 }
 
 const valid = {
@@ -17,6 +18,7 @@ const valid = {
   email: "traveler@example.com",
   password: "secret123",
   confirm: "secret123",
+  terms: true,
 };
 
 test.describe("register page", () => {
@@ -39,6 +41,42 @@ test.describe("register page", () => {
     await expect(page.getByText("ใส่อีเมล", { exact: true })).toBeVisible();
     await expect(page.getByText("รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร")).toBeVisible();
     await expect(page.getByText("ใส่รหัสผ่านอีกครั้ง", { exact: true })).toBeVisible();
+    await expect(page.getByText("ติ๊กยอมรับข้อกำหนดการใช้งานก่อนสมัคร")).toBeVisible();
+  });
+
+  test("won't sign up until the terms are accepted", async ({ page }) => {
+    let requests = 0;
+    await page.route("**/api/auth/register", async (route) => {
+      requests += 1;
+      await route.fulfill({ status: 201, json: {} });
+    });
+    const checkbox = page.getByRole("checkbox", { name: /ข้อกำหนดการใช้งาน/ });
+    const error = page.getByText("ติ๊กยอมรับข้อกำหนดการใช้งานก่อนสมัคร");
+
+    await fillForm(page, { ...valid, terms: false });
+    await expect(checkbox).not.toBeChecked();
+    await page.getByRole("button", { name: "สมัครสมาชิก", exact: true }).click();
+    await expect(error).toBeVisible();
+    expect(requests).toBe(0);
+
+    await checkbox.check();
+    await expect(error).toBeHidden();
+    await page.getByRole("button", { name: "สมัครสมาชิก", exact: true }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    expect(requests).toBe(1);
+  });
+
+  test("opens the terms in a new tab without losing the form", async ({ page, context }) => {
+    await fillForm(page, { ...valid, terms: false });
+    const [terms] = await Promise.all([
+      context.waitForEvent("page"),
+      page.getByRole("link", { name: "ข้อกำหนดการใช้งาน" }).click(),
+    ]);
+
+    await expect(terms).toHaveURL(/\/terms$/);
+    await expect(terms.getByRole("heading", { level: 1, name: "ข้อกำหนดการใช้งาน" })).toBeVisible();
+    await expect(page.getByLabel("ชื่อผู้ใช้")).toHaveValue(valid.username);
+    await expect(page.getByRole("checkbox", { name: /ข้อกำหนดการใช้งาน/ })).not.toBeChecked();
   });
 
   test("rejects a username that is too long", async ({ page }) => {
@@ -70,6 +108,7 @@ test.describe("register page", () => {
       username: "traveler",
       email: "traveler@example.com",
       password: "secret123",
+      acceptTerms: true,
     });
   });
 
