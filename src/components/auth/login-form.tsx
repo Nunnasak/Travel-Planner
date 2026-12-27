@@ -13,7 +13,13 @@ import { EMAIL_PATTERN } from "@/lib/validation";
 type Field = "email" | "password";
 type Errors = Partial<Record<Field, string>>;
 
-export function LoginForm({ redirectTo = "/discover" }: { redirectTo?: string }) {
+export function LoginForm({
+  redirectTo = "/discover",
+  passwordReset = false,
+}: {
+  redirectTo?: string;
+  passwordReset?: boolean;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -78,6 +84,12 @@ export function LoginForm({ redirectTo = "/discover" }: { redirectTo?: string })
       <h1>เข้าสู่ระบบ</h1>
       <p className="auth-subtitle">เข้าสู่ระบบเพื่อจัดแผนท่องเที่ยว</p>
 
+      {passwordReset && (
+        <p className="notice auth-notice" role="status">
+          ตั้งรหัสผ่านใหม่แล้ว เข้าสู่ระบบด้วยรหัสผ่านใหม่ได้เลย
+        </p>
+      )}
+
       <form onSubmit={handleSubmit} noValidate>
         <Input
           label="อีเมล"
@@ -106,6 +118,12 @@ export function LoginForm({ redirectTo = "/discover" }: { redirectTo?: string })
           }}
           error={errors.password}
         />
+
+        <div className="auth-row">
+          <Link href="/forgot-password" className="link">
+            ลืมรหัสผ่าน?
+          </Link>
+        </div>
 
         <label className="check">
           <input

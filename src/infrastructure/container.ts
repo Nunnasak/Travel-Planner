@@ -22,12 +22,20 @@ import { UpdateUsername } from "@/core/service/update-username";
 import { ChangePassword } from "@/core/service/change-password";
 import { DeleteAccount } from "@/core/service/delete-account";
 import { LogoutAllDevices } from "@/core/service/logout-all-devices";
+import { RequestPasswordReset } from "@/core/service/request-password-reset";
+import { ResetPassword } from "@/core/service/reset-password";
+import { PrismaPasswordResetRepository } from "./repositories/prisma-password-reset-repository";
+import { PrismaRateLimiter } from "./repositories/prisma-rate-limiter";
+import { createEmailSender } from "./email/create-email-sender";
+import { appUrl } from "@/lib/app-url";
 
 // --- infrastructure ---
 const users = new PrismaUserRepository(prisma);
 const sessions = new PrismaSessionRepository(prisma);
 const hasher = new BcryptPasswordHasher();
 const tokens = new CryptoSessionTokenGenerator();
+const resets = new PrismaPasswordResetRepository(prisma);
+export const rateLimiter = new PrismaRateLimiter(prisma);
 
 // --- core services ---
 export const container = {
@@ -35,11 +43,19 @@ export const container = {
   loginUser: new LoginUser(users, hasher, sessions, tokens),
   logoutUser: new LogoutUser(sessions, tokens),
   getCurrentUser: new GetCurrentUser(sessions, tokens, users),
-  cleanupSessions: new CleanupSessions(sessions),
+  cleanupSessions: new CleanupSessions(sessions, resets, rateLimiter),
   updateUsername: new UpdateUsername(users),
   changePassword: new ChangePassword(users, hasher, sessions, tokens),
   deleteAccount: new DeleteAccount(users, hasher, sessions),
   logoutAllDevices: new LogoutAllDevices(sessions),
+  requestPasswordReset: new RequestPasswordReset(
+    users,
+    resets,
+    tokens,
+    createEmailSender(),
+    (token) => `${appUrl()}/reset-password?token=${token}`
+  ),
+  resetPassword: new ResetPassword(resets, hasher, tokens),
 };
 
 export const discoveryService = new DiscoveryService(prisma);

@@ -3,6 +3,8 @@ import { loginSchema } from "@/core/schema/auth";
 import { InvalidCredentialsError } from "@/core/errors/auth";
 import { container } from "@/infrastructure/container";
 import { SESSION_COOKIE } from "@/core/constants/session";
+import { errorResponse } from "@/lib/api-response";
+import { enforceLimit, clientIp, MINUTE } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   let json: unknown;
@@ -23,6 +25,8 @@ export async function POST(request: Request) {
   }
 
   try {
+    await enforceLimit(`login:ip:${clientIp(request)}`, 50, 15 * MINUTE);
+    await enforceLimit(`login:email:${parsed.data.email}`, 10, 15 * MINUTE);
     const { user, token, expiresAt, persistent } = await container.loginUser.execute(parsed.data);
 
     const res = NextResponse.json({ user });
@@ -42,7 +46,6 @@ export async function POST(request: Request) {
         { status: 401 }
       );
     }
-    console.error(error);
-    return NextResponse.json({ message: "Internal error" }, { status: 500 });
+    return errorResponse(error);
   }
 }

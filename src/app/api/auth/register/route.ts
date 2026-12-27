@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { registerSchema } from "@/core/schema/auth";
 import { EmailAlreadyExistsError, UsernameAlreadyExistsError, DuplicateFieldsError } from "@/core/errors/auth";
 import { container } from "@/infrastructure/container";
+import { errorResponse } from "@/lib/api-response";
+import { enforceLimit, clientIp, HOUR } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   let json: unknown;
@@ -17,6 +19,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    await enforceLimit(`register:ip:${clientIp(request)}`, 5, HOUR);
     const user = await container.registerUser.execute(parsed.data);
     return NextResponse.json({ user }, { status: 201 });
   } catch (error) {
@@ -50,7 +53,6 @@ export async function POST(request: Request) {
         { status: 409 }
       );
     }
-    console.error(error);
-    return NextResponse.json({ error: "Internal error" }, { status: 500 });
+    return errorResponse(error);
   }
 }

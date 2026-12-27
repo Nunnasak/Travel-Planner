@@ -7,6 +7,10 @@ import type { PublicUser } from "@/core/domain/user";
 import { InvalidCredentialsError } from "@/core/errors/auth";
 import { SESSION_TTL_MS, REMEMBER_TTL_MS } from "@/core/constants/session";
 
+// A bcrypt hash of a random throwaway password. Comparing against it when the email is unknown
+// makes a wrong email take as long as a wrong password, so timing doesn't reveal who has an account.
+const DUMMY_HASH = "$2b$12$k71kUO.ptjLTh1QwTlSDL.IuXYyCptAoWqMfOzED2qrVDB0XFwMbe";
+
 export class LoginUser {
   constructor(
     private users: UserRepository,
@@ -22,7 +26,10 @@ export class LoginUser {
     persistent: boolean;
   }> {
     const user = await this.users.findByEmail(input.email);
-    if (!user) throw new InvalidCredentialsError();
+    if (!user) {
+      await this.hasher.compare(input.password, DUMMY_HASH);
+      throw new InvalidCredentialsError();
+    }
 
     const ok = await this.hasher.compare(input.password, user.passwordHash);
     if (!ok) throw new InvalidCredentialsError();

@@ -7,6 +7,6 @@ export const metadata: Metadata = { title: "เข้าสู่ระบบ ·
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function LoginPage({ searchParams }: { searchParams: SP }) {
-  const { next } = await searchParams;
-  return <LoginForm redirectTo={safeNextPath(next)} />;
+  const { next, reset } = await searchParams;
+  return <LoginForm redirectTo={safeNextPath(next)} passwordReset={reset === "1"} />;
 }
