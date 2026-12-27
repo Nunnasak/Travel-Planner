@@ -187,14 +187,17 @@ DATABASE_URL="postgresql://travel_user:travel_password@localhost:5432/travel_pla
 - แผนที่ในหน้าแสดงได้สูงสุด 10 จุดต่อวัน
 - แบบฝังนี้ไม่ใช่ API ทางการของ Google หากวันหนึ่งแสดงไม่ได้ ปุ่ม "Open route in Google Maps" ยังใช้งานได้
 
-#### อีเมลลืมรหัสผ่าน (Gmail)
+#### อีเมลลืมรหัสผ่าน (Resend หรือ Gmail)
 
-หน้า "ลืมรหัสผ่าน" ส่งลิงก์ตั้งรหัสผ่านใหม่ทางอีเมลผ่าน Gmail โดยชื่อผู้ส่งจะแสดงเป็น "ไปเรื่อย (no-reply)"
+หน้า "ลืมรหัสผ่าน" ส่งลิงก์ตั้งรหัสผ่านใหม่ทางอีเมล ถ้าตั้ง `RESEND_API_KEY` ไว้จะส่งผ่าน Resend ถ้าไม่ได้ตั้งจะส่งผ่าน Gmail
 
-- **ตอนพัฒนาบนเครื่อง** ไม่ต้องตั้งค่าอะไร ถ้า `GMAIL_USER` หรือ `GMAIL_APP_PASSWORD` ว่าง ระบบจะพิมพ์อีเมลและลิงก์ไว้ใน log ของ dev server แทนการส่งจริง
-- **บน production** ต้องตั้ง `GMAIL_USER` (อีเมล Gmail ที่ใช้ส่ง) และ `GMAIL_APP_PASSWORD` ถ้าไม่ตั้ง คำขอลืมรหัสผ่านจะส่งอีเมลไม่ได้และมี error ใน log
-- สร้าง app password: เปิด 2-Step Verification ของบัญชี Google ก่อน แล้วไปที่ [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) สร้างรหัส 16 ตัวอักษร (ใช้รหัสผ่าน Gmail ปกติไม่ได้)
-- `APP_URL` คือที่อยู่เว็บที่ใช้สร้างลิงก์ในอีเมล ถ้าไม่ตั้งบน Vercel ระบบจะใช้โดเมน production ของโปรเจกต์ให้เอง
+- **ตอนพัฒนาบนเครื่อง** ไม่ต้องตั้งค่าอะไร ถ้าไม่มีค่าของทั้ง Resend และ Gmail ระบบจะพิมพ์อีเมลและลิงก์ไว้ใน log ของ dev server แทนการส่งจริง
+- **บน production** ต้องตั้งอย่างใดอย่างหนึ่ง ถ้าไม่ตั้ง คำขอลืมรหัสผ่านจะส่งอีเมลไม่ได้และมี error ใน log
+- **Resend:** สร้าง API key แบบ sending access ที่ [resend.com/api-keys](https://resend.com/api-keys) แล้วใส่ใน `RESEND_API_KEY`
+  - ถ้าไม่ตั้ง `RESEND_FROM` ระบบจะส่งจาก `onboarding@resend.dev` ซึ่ง**ส่งถึงได้เฉพาะอีเมลของบัญชี Resend เอง** ใช้ทดสอบเท่านั้น
+  - ถ้าจะส่งถึงผู้ใช้จริง ให้ยืนยันโดเมนของตัวเองที่ [resend.com/domains](https://resend.com/domains) แล้วตั้ง `RESEND_FROM` เช่น `noreply@yourdomain.com`
+- **Gmail:** ตั้ง `GMAIL_USER` และ `GMAIL_APP_PASSWORD` โดยเปิด 2-Step Verification ก่อน แล้วสร้างรหัส 16 ตัวอักษรที่ [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) (ใช้รหัสผ่าน Gmail ปกติไม่ได้)
+- `APP_URL` คือที่อยู่เว็บที่ใช้สร้างลิงก์ในอีเมล ถ้าไม่ตั้งบน Vercel ระบบจะใช้โดเมน production ให้เอง ส่วน preview จะใช้โดเมนของ branch นั้น
 
 ลิงก์ตั้งรหัสผ่านใหม่ใช้ได้ 30 นาทีและใช้ได้ครั้งเดียว เมื่อตั้งรหัสผ่านใหม่แล้ว ทุก session ของผู้ใช้นั้นจะถูกออกจากระบบ
 
